@@ -1,39 +1,55 @@
-import typing
+from typing import Any
 from abc import ABC, abstractmethod
 
 
 class DataProcessor(ABC):
+    def __init__(self):
+        self._processed = []
+        self._validated = False
+        self._current_rank = 0
+        self._output_rank = 0
     @abstractmethod
-    def validate(self, data: typing.Any) -> bool:
+    def validate(self, data: Any) -> bool:
         ...
 
     @abstractmethod
-    def ingest(self, data: typing.Any) -> None:
+    def ingest(self, data: Any) -> None:
         ...
 
     def output(self) -> tuple[int, str]:
-        ...
+        if self._processed:
+            rank = self._output_rank
+            value = self._processed[0][1]
+            self._processed.pop(0)
+            self._output_rank += 1
+            return rank, value
+        print("No data left")
 
 
 class NumericProcessor(DataProcessor):
-    def validate(self, data: typing.Any) -> bool:
-        return type(data) in [int, float, list[int | float]]
+    def validate(self, data: Any) -> bool:
+        self._validated = True
+        if type(data) == list:
+            for i in data:
+                if type(i) not in [int, float]:
+                    return False
+        else:
+            return type(data) in [int, float]
+        return True
 
-    def ingest(self, data: int | float | list[int | float])\
-                -> typing.Generator[str, None, None] | tuple[int, str]:
-        if self.validate(data):
-            self._data = data
-            if type(data) == list[int | float]:
-                self.output()
+    def ingest(self, data: int | float | list[int | float]) -> None:
+        if hasattr(self, "_validated") and self.validate(data):
+            self._validated = False
+            if type(data) == list:
+                for num in data:
+                    self._processed.append((self._current_rank, str(num)))
+                    self._current_rank += 1
             else:
-                yield data, str(data)
+                self._processed.append((self._current_rank, str(data)))
+                self._current_rank += 1
         else:
             raise TypeError("Got exception: Improper numeric data")
 
-    def output(self, data: int | float | list[int | float])\
-                -> typing.Generator[tuple[int, str], None, None]:
-        for num in self._data:
-            yield num, str(num)
 
 class TextProcessor(DataProcessor):
     ...
@@ -55,14 +71,19 @@ def main() -> None:
     not_validated = "fuu"
     print(f"Test invalid ingestion of string {data} without prior validation:")
     try:
-        next(numeric_processor.ingest(not_validated))
+        numeric_processor.ingest(not_validated)
     except TypeError as e:
         print(f"{e}")
-    # TODO below not finished
     num_list = [1, 2, 3, 4, 5]
     print(f"Processing data: {num_list}\nExtracting 3 values")
-    values = numeric_processor.ingest
-    for i in range(4):
-        print(f"Numeric value {i}: {next(numeric_processor)}")
+    print("validation done?", numeric_processor._validated)
+# TODO improve _validated to reset after passing new dat
+    if numeric_processor.validate(num_list):
+        print("validation done?", numeric_processor._validated)
+        numeric_processor.ingest(num_list)
+    print(numeric_processor._processed)
+    for _ in range(len(num_list)):
+        no, num = numeric_processor.output()
+        print(f"Numeric value {no}: {num}")
 if __name__ == "__main__":
     main()
