@@ -95,30 +95,31 @@ class LogProcessor(DataProcessor):
     def ingest(self, data: Dict[str, str] | list[Dict[str, str]]) -> None:
         if hasattr(self, "_validated") and self._validated.count(data) > 0:
             if isinstance(data, list):
-                for dict in data:
+                for record in data:
                     try:
+                        message = (
+                            record["log_level"] + ": " + record["log_message"]
+                        )
                         self._processed.append(
-                            (
-                            self._current_rank, dict["log_level"] +
-                              ": " + dict["log_message"]
-                            )
+                            (self._current_rank, message)
                         )
                         self._current_rank += 1
                     except KeyError as e:
                         print(f"Wrong log keys. {e}")
             else:
                 try:
+                    message = (
+                        data["log_level"] + ": " + data["log_message"]
+                    )
                     self._processed.append(
-                        (
-                        self._current_rank, data["log_level"] +
-                          ": " + data["log_message"]
-                        )
+                        (self._current_rank, message)
                     )
                     self._current_rank += 1
                 except KeyError as e:
                     print(f"Wrong log keys. {e}")
         else:
             raise TypeError("Got exception: Improper logging data")
+
 
 def test_numeric_processor() -> None:
     print("== Code Nexus - Data Processor ===\n\nTesting Numeric Processor...")
@@ -137,7 +138,7 @@ def test_numeric_processor() -> None:
         print(f"{e}")
     num_list = [1, 2, 3]
     float_list = [42.42, 67.67]
-    print(f"Processing data: {num_list}\nExtracting all values")
+    print(f"Processing data: {num_list + float_list}\nExtracting all values")
     num_proc.validate(num_list)
     num_proc.validate(float_list)
     try:
@@ -150,6 +151,7 @@ def test_numeric_processor() -> None:
                   f"Current storage: {num_proc._processed}")
     except (TypeError, ValueError) as e:
         print(f"{e}")
+
 
 def test_text_processor() -> None:
     print("\nTesting Text Processor...")
@@ -168,6 +170,7 @@ def test_text_processor() -> None:
             print(f"Text value {no}: {num}")
     except (TypeError, ValueError) as e:
         print(f"{e}")
+
 
 def test_log_processor():
     print("\nTesting Log Processor...")
@@ -191,10 +194,12 @@ def test_log_processor():
     except (ValueError, TypeError) as e:
         print(f"{e}!")
 
+
 def main() -> None:
     test_numeric_processor()
     test_text_processor()
     test_log_processor()
+
 
 if __name__ == "__main__":
     main()
