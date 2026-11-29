@@ -24,6 +24,7 @@ class CsvPlugin:
                 csv = csv + item[1] + ","
             else:
                 csv = csv + item[1]
+        print(f"CSV Output:\n{csv}")
 
 
 class JsonPlugin:
@@ -35,6 +36,7 @@ class JsonPlugin:
                 json += f"item_{item[0]}: {item[1]}, "
             else:
                 json = f"item_{item[0]}: {item[1]}" + "}"
+        print(f"JSON Output:\n{json}")
 
 
 class DataStream:
@@ -86,6 +88,62 @@ class DataStream:
         that will consume nb elements from all registered data processors and
         export them using the provided compatible plugin."""
         for processor in self.processors:
+            stream: list[tuple[int, str]] = []
             for _ in range(min(nb, len(processor.processed))):
-                plugin.process_output(processor.output())
+                stream.append(processor.output())
+            plugin.process_output(stream)
 
+
+def main() -> None:
+    print("=== Code Nexus - Data Pipeline ==\n")
+
+    print("Initialize Data Stream...\n\n== DataStream statistics ==")
+    data_stream = DataStream()
+    try:
+        data_stream.process_stream([])
+    except TypeError as e:
+        print(f"{e}")
+
+    print("\nRegistering Processors")
+    n_proc = NumericProcessor()
+    t_proc = TextProcessor()
+    l_proc = LogProcessor()
+    data_stream.register_processor(n_proc)
+    data_stream.register_processor(t_proc)
+    data_stream.register_processor(l_proc)
+    data_batch = ['Hello world', [3.14, -1, 2.71],
+                  [{'log_level': 'WARNING', 'log_message': 'Telnet access!'
+                   ' Use ssh instead'},
+                   {'log_level': 'INFO',
+                    'log_message': 'User wil is connected'}],
+                  42, ['Hi', 'five']]
+    print(f"Send first batch of data on stream: {data_batch}\n")
+    data_stream.process_stream(data_batch)
+    data_stream.print_processors_stats()
+
+    print("Send 3 processed data from each processor to a CSV plugin")
+    data_stream.output_pipeline(3, CsvPlugin())
+    print()
+    data_stream.print_processors_stats()
+
+    print(f"Send first batch of data on stream: {data_batch}\n")
+    next_batch = [21, ['I love AI', 'LLMs are wonderful', 'Stay healthy'],
+                   [{'log_level': 'ERROR', 'log_message': '500 server crash'},
+                    {'log_level': 'NOTICE',
+                     'log_message': 'Certificate expires in 10 days'}],
+                     [32, 42, 64, 84, 128, 168], 'World hello']
+    print(f"Send another batch of data on stream: {next_batch}\n")
+    data_stream.process_stream(next_batch)
+    data_stream.print_processors_stats()
+    # TODO Fix error after that line ()
+    # data_stream.print_processors_stats()
+    # stream.append(processor.output())
+    # data_stream.output_pipeline(5, JsonPlugin())
+    print("\nSend 5 processed data from each processor to a CSV plugin")
+    data_stream.output_pipeline(5, JsonPlugin())
+    print()
+    data_stream.print_processors_stats()
+
+
+if __name__ == "__main__":
+    main()
