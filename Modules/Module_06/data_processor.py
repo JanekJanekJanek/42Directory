@@ -1,13 +1,14 @@
-from typing import Any, Dict
+from typing import Any
 from abc import ABC, abstractmethod
 
 
 class DataProcessor(ABC):
-    def __init__(self):
-        self._processed = []
-        self._validated = []
+    def __init__(self) -> None:
+        self.processed: list[Any] = []
+        self.validated: list[Any] = []
+        self.ingested: list[Any] = []
         self._current_rank = 0
-        self._output_rank = 0
+        self.output_rank = 0
 
     @abstractmethod
     def validate(self, data: Any) -> bool:
@@ -18,11 +19,11 @@ class DataProcessor(ABC):
         ...
 
     def output(self) -> tuple[int, str]:
-        if self._processed:
-            rank = self._output_rank
-            value = self._processed[0][1]
-            self._processed.pop(0)
-            self._output_rank += 1
+        if self.ingested:
+            rank = self.output_rank
+            value = self.ingested[0][1]
+            self.ingested.pop(0)
+            self.output_rank += 1
             return rank, value
         else:
             raise ValueError("Processing error: no data left")
@@ -30,23 +31,27 @@ class DataProcessor(ABC):
 
 class NumericProcessor(DataProcessor):
     def validate(self, data: Any) -> bool:
-        self._validated.append(data)
         if isinstance(data, list):
             for i in data:
                 if type(i) not in [int, float]:
                     return False
+                self.processed.append(i)
+            self.validated.append(data)
         else:
+            if type(data) in [int, float]:
+                self.processed.append(data)
+                self.validated.append(data)
             return type(data) in [int, float]
         return True
 
     def ingest(self, data: int | float | list[int | float]) -> None:
-        if hasattr(self, "_validated") and self._validated.count(data) > 0:
+        if hasattr(self, "validated") and self.validated.count(data) > 0:
             if isinstance(data, list):
                 for num in data:
-                    self._processed.append((self._current_rank, str(num)))
+                    self.ingested.append((self._current_rank, str(num)))
                     self._current_rank += 1
             else:
-                self._processed.append((self._current_rank, str(data)))
+                self.ingested.append((self._current_rank, str(data)))
                 self._current_rank += 1
         else:
             raise TypeError("Got exception: Improper numeric data")
@@ -54,23 +59,27 @@ class NumericProcessor(DataProcessor):
 
 class TextProcessor(DataProcessor):
     def validate(self, data: Any) -> bool:
-        self._validated.append(data)
         if isinstance(data, list):
             for txt in data:
                 if type(txt) is not str:
                     return False
+                self.processed.append(txt)
+            self.validated.append(data)
         else:
+            if type(data) is str:
+                self.processed.append(data)
+                self.validated.append(data)
             return type(data) is str
         return True
 
     def ingest(self, data: str | list[str]) -> None:
-        if hasattr(self, "_validated") and self._validated.count(data) > 0:
+        if hasattr(self, "validated") and self.validated.count(data) > 0:
             if isinstance(data, list):
                 for txt in data:
-                    self._processed.append((self._current_rank, str(txt)))
+                    self.ingested.append((self._current_rank, str(txt)))
                     self._current_rank += 1
             else:
-                self._processed.append((self._current_rank, str(data)))
+                self.ingested.append((self._current_rank, str(data)))
                 self._current_rank += 1
         else:
             raise TypeError("Got exception: Improper textual data")
@@ -78,29 +87,33 @@ class TextProcessor(DataProcessor):
 
 class LogProcessor(DataProcessor):
     def validate(self, data: Any) -> bool:
-        self._validated.append(data)
         if isinstance(data, list):
             for record in data:
-                if isinstance(record, Dict):
+                if isinstance(record, dict):
                     for key, val in record.items():
                         if type(key) is not str or type(val) is not str:
                             return False
+                    self.processed.append(record)
+                    self.validated.append(data)
+        elif isinstance(data, dict):
+            for key, val in data.items():
+                if type(key) is not str or type(val) is not str:
+                    return False
+                self.processed.append(data)
+                self.validated.append(data)
         else:
-            if isinstance(data, Dict):
-                for key, val in data.items():
-                    if type(key) is not str or type(val) is not str:
-                        return False
+            return False
         return True
 
-    def ingest(self, data: Dict[str, str] | list[Dict[str, str]]) -> None:
-        if hasattr(self, "_validated") and self._validated.count(data) > 0:
+    def ingest(self, data: dict[str, str] | list[dict[str, str]]) -> None:
+        if hasattr(self, "validated") and self.validated.count(data) > 0:
             if isinstance(data, list):
                 for record in data:
                     try:
                         message = (
                             record["log_level"] + ": " + record["log_message"]
                         )
-                        self._processed.append(
+                        self.ingested.append(
                             (self._current_rank, message)
                         )
                         self._current_rank += 1
@@ -111,7 +124,7 @@ class LogProcessor(DataProcessor):
                     message = (
                         data["log_level"] + ": " + data["log_message"]
                     )
-                    self._processed.append(
+                    self.ingested.append(
                         (self._current_rank, message)
                     )
                     self._current_rank += 1
@@ -127,28 +140,29 @@ def test_numeric_processor() -> None:
     num_proc = NumericProcessor()
     print(f"Trying to validate input {data}:",
           f"{num_proc.validate(data)}")
-    data = "Hello"
-    print(f"Trying to validate input {data}:",
-          f"{num_proc.validate(data)}")
-    not_validated = "fuu"
-    print(f"Test invalid ingestion of string {data} without prior validation:")
+    wrong_data = "Hello"
+    print(f"Trying to validate input {wrong_data}:",
+          f"{num_proc.validate(wrong_data)}")
+    not_validated: Any = "fuu"
+    print(f"Test invalid ingestion of string {not_validated} "
+          "without prior validation:")
     try:
         num_proc.ingest(not_validated)
     except TypeError as e:
         print(f"{e}")
-    num_list = [1, 2, 3]
+    num_list: list[int | float] = [1, 2, 3]
     float_list = [42.42, 67.67]
-    print(f"Processing data: {num_list + float_list}\nExtracting all values")
+    print(f"Processing data: {num_list}{float_list}\nExtracting all values")
     num_proc.validate(num_list)
     num_proc.validate(float_list)
     try:
         num_proc.ingest(num_list)
         num_proc.ingest(float_list)
-        print("initial data storage: ", num_proc._processed)
-        for _ in range(len(num_list + float_list)):
+        print("initial data storage: ", num_proc.ingested)
+        for _ in range(len(num_list) + len(float_list)):
             no, num = num_proc.output()
             print(f"Numeric value {no}: {num}\n"
-                  f"Current storage: {num_proc._processed}")
+                  f"Current storage: {num_proc.ingested}")
     except (TypeError, ValueError) as e:
         print(f"{e}")
 
@@ -160,19 +174,19 @@ def test_text_processor() -> None:
     print(f"Trying to validate input {data}:",
           f"{txt_proc.validate(data)}")
     txt_list = ["42", "War", "Saw"]
-    print(f"Processing data: {txt_list}\nExtracting 4 values")
+    print(f"Processing data: {txt_list}\nExtracting 3 values")
     txt_proc.validate(txt_list)
     try:
         txt_proc.ingest(txt_list)
-        print("initial data storage: ", txt_proc._processed)
-        for _ in range(4):
+        print("initial data storage: ", txt_proc.ingested)
+        for _ in range(3):
             no, num = txt_proc.output()
             print(f"Text value {no}: {num}")
     except (TypeError, ValueError) as e:
         print(f"{e}")
 
 
-def test_log_processor():
+def test_log_processor() -> None:
     print("\nTesting Log Processor...")
     data = 42
     log_proc = LogProcessor()
@@ -181,16 +195,15 @@ def test_log_processor():
     log_list = [{"log_level": "NOTICE", "log_message": "Connection to server"},
                 {"log_level": "ERROR", "log_message": "Unauthorized access!!"}]
     log = {"log_level": "WARNING", "log_message": "He adds salt to ice cream"}
-    print(f"Processing data: {log_list}\nExtracting 4 values")
+    print(f"Processing data: {log_list}\nExtracting 3 values")
     log_proc.validate(log_list)
     log_proc.validate(log)
     try:
         log_proc.ingest(log_list)
         log_proc.ingest(log)
-        print("initial data storage: ", log_proc._processed)
-        for _ in range(4):
+        for _ in range(3):
             no, num = log_proc.output()
-            print(f"Text value {no}: {num}")
+            print(f"Log entry {no}: {num}")
     except (ValueError, TypeError) as e:
         print(f"{e}!")
 

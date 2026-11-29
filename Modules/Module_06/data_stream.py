@@ -4,8 +4,8 @@ import typing
 
 
 class DataStream:
-    def __init__(self):
-        self.processors = []
+    def __init__(self) -> None:
+        self.processors: list[DataProcessor] = []
         self.valid_processors = (TextProcessor, NumericProcessor, LogProcessor)
         self.processed = 0
         self.remaining = 0
@@ -27,23 +27,25 @@ class DataStream:
                     if processor.validate(data):
                         correct_proc_found = True
                         processor.ingest(data)
-                except AttributeError:
+                        break
+                except (AttributeError, TypeError):
                     pass
             if not correct_proc_found:
                 print("DataStream error - Can't process"
-                                f" element in stream: {data}")
+                      f" element in stream: {data}")
 
     def print_processors_stats(self) -> None:
         print("== DataStream statistics ==")
         if self.processors:
             for processor in self.processors:
-                processed = len(processor._processed)
-                remaining = processed - processor._output_rank
+                processed = len(processor.processed)
+                remaining = processed - processor.output_rank
                 print(f"{processor.__class__.__name__}:",
                       f"total {processed} items processed"
                       f", remaining {remaining} on processor")
         else:
             print("No processor found, no data")
+
 
 def main() -> None:
     print("=== Code Nexus - Data Stream ==\n")
@@ -67,16 +69,24 @@ def main() -> None:
     data_stream.process_stream(data_batch)
     data_stream.print_processors_stats()
 
-    print("Registering other data processors")
+    print("\nRegistering other data processors")
     t_proc = TextProcessor()
     l_proc = LogProcessor()
     data_stream.register_processor(t_proc)
     data_stream.register_processor(l_proc)
     print("Sending the same batch again")
-    # TODO solve TypeError data["log_level"] + ": " + data["log_message"]
-    # TypeError: string indices must be integers
     data_stream.process_stream(data_batch)
     data_stream.print_processors_stats()
+
+    print("Consume some elements from the data processors:",
+          "Numeric 3, Text 2, Log 1")
+    for _ in range(3):
+        (n_proc.output())
+    for _ in range(2):
+        t_proc.output()
+    l_proc.output()
+    data_stream.print_processors_stats()
+
 
 if __name__ == "__main__":
     main()
