@@ -1,7 +1,6 @@
-import typing
-from data_processor import DataProcessor, TextProcessor, \
-                            NumericProcessor, LogProcessor
-from typing import Protocol
+from typing import Any, Protocol
+
+from data_processor import DataProcessor, LogProcessor, NumericProcessor, TextProcessor
 
 
 class ExportPlugin(Protocol):
@@ -35,7 +34,7 @@ class JsonPlugin:
             if i != last_idx:
                 json += f"item_{item[0]}: {item[1]}, "
             else:
-                json = f"item_{item[0]}: {item[1]}" + "}"
+                json += f"item_{item[0]}: {item[1]}" + "}"
         print(f"JSON Output:\n{json}")
 
 
@@ -52,7 +51,7 @@ class DataStream:
         if self.processors.count(proc) == 0:
             self.processors.append(proc)
 
-    def process_stream(self, stream: list[typing.Any]) -> None:
+    def process_stream(self, stream: list[Any]) -> None:
         if not len(self.processors) or not len(stream):
             print("No processor found or no data")
             return
@@ -89,7 +88,7 @@ class DataStream:
         export them using the provided compatible plugin."""
         for processor in self.processors:
             stream: list[tuple[int, str]] = []
-            for _ in range(min(nb, len(processor.processed))):
+            for _ in range(min(nb, len(processor.processed) - 1)):
                 stream.append(processor.output())
             plugin.process_output(stream)
 
@@ -135,10 +134,7 @@ def main() -> None:
     print(f"Send another batch of data on stream: {next_batch}\n")
     data_stream.process_stream(next_batch)
     data_stream.print_processors_stats()
-    # TODO Fix error after that line ()
-    # data_stream.print_processors_stats()
-    # stream.append(processor.output())
-    # data_stream.output_pipeline(5, JsonPlugin())
+    # TODO Linting
     print("\nSend 5 processed data from each processor to a CSV plugin")
     data_stream.output_pipeline(5, JsonPlugin())
     print()
