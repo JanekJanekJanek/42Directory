@@ -1,6 +1,6 @@
-from typing import Any, Protocol
-
-from data_processor import DataProcessor, LogProcessor, NumericProcessor, TextProcessor
+from typing import Any, Protocol  # noqa: I001
+from data_processor import DataProcessor, LogProcessor
+from data_processor import NumericProcessor, TextProcessor
 
 
 class ExportPlugin(Protocol):
@@ -127,10 +127,10 @@ def main() -> None:
 
     print(f"Send first batch of data on stream: {data_batch}\n")
     next_batch = [21, ['I love AI', 'LLMs are wonderful', 'Stay healthy'],
-                   [{'log_level': 'ERROR', 'log_message': '500 server crash'},
-                    {'log_level': 'NOTICE',
-                     'log_message': 'Certificate expires in 10 days'}],
-                     [32, 42, 64, 84, 128, 168], 'World hello']
+                  [{'log_level': 'ERROR', 'log_message': '500 server crash'},
+                   {'log_level': 'NOTICE',
+                    'log_message': 'Certificate expires in 10 days'}],
+                  [32, 42, 64, 84, 128, 168], 'World hello']
     print(f"Send another batch of data on stream: {next_batch}\n")
     data_stream.process_stream(next_batch)
     data_stream.print_processors_stats()
