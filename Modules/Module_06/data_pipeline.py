@@ -20,9 +20,9 @@ class CsvPlugin:
         last_idx = len(data) - 1
         for i, item in enumerate(data):
             if i != last_idx:
-                csv = csv + item[1] + ","
+                csv += f"{item[1]},"
             else:
-                csv = csv + item[1]
+                csv += f"{item[1]}"
         print(f"CSV Output:\n{csv}")
 
 
@@ -63,8 +63,8 @@ class DataStream:
                         correct_proc_found = True
                         processor.ingest(data)
                         break
-                except (AttributeError, TypeError):
-                    pass
+                except (AttributeError, TypeError) as e:
+                    print(f"{e}")
             if not correct_proc_found:
                 print("DataStream error - Can't process"
                       f" element in stream: {data}")
@@ -88,14 +88,14 @@ class DataStream:
         export them using the provided compatible plugin."""
         for processor in self.processors:
             stream: list[tuple[int, str]] = []
-            for _ in range(min(nb, len(processor.processed) - 1)):
+            remaining = len(processor.processed) - processor.output_rank
+            for _ in range(min(nb, remaining)):
                 stream.append(processor.output())
             plugin.process_output(stream)
 
 
 def main() -> None:
     print("=== Code Nexus - Data Pipeline ==\n")
-
     print("Initialize Data Stream...\n\n== DataStream statistics ==")
     data_stream = DataStream()
     try:
@@ -110,31 +110,32 @@ def main() -> None:
     data_stream.register_processor(n_proc)
     data_stream.register_processor(t_proc)
     data_stream.register_processor(l_proc)
-    data_batch = ['Hello world', [3.14, -1, 2.71],
-                  [{'log_level': 'WARNING', 'log_message': 'Telnet access!'
-                   ' Use ssh instead'},
-                   {'log_level': 'INFO',
-                    'log_message': 'User wil is connected'}],
-                  42, ['Hi', 'five']]
-    print(f"Send first batch of data on stream: {data_batch}\n")
+
+    data_batch = ["Hello world", [3.14, -1, 2.71],
+                  [{"log_level": "WARNING", "log_message": "Telnet access!"
+                   " Use ssh instead"},
+                   {"log_level": "INFO",
+                    "log_message": "User wil is connected"}],
+                  42, ["Hi", "five"]]
+    print(f"\nSend first batch of data on stream: {data_batch}\n")
     data_stream.process_stream(data_batch)
     data_stream.print_processors_stats()
 
-    print("Send 3 processed data from each processor to a CSV plugin")
+    print("\nSend 3 processed data from each processor to a CSV plugin:")
     data_stream.output_pipeline(3, CsvPlugin())
     print()
     data_stream.print_processors_stats()
 
     print(f"Send first batch of data on stream: {data_batch}\n")
-    next_batch = [21, ['I love AI', 'LLMs are wonderful', 'Stay healthy'],
-                  [{'log_level': 'ERROR', 'log_message': '500 server crash'},
-                   {'log_level': 'NOTICE',
-                    'log_message': 'Certificate expires in 10 days'}],
-                  [32, 42, 64, 84, 128, 168], 'World hello']
+    next_batch = [21, ["I love AI", "LLMs are wonderful", "Stay healthy"],
+                  [{"log_level": "ERROR", "log_message": "500 server crash"},
+                   {"log_level": "NOTICE",
+                    "log_message": "Certificate expires in 10 days"}],
+                  [32, 42, 64, 84, 128, 168], "World hello"]
     print(f"Send another batch of data on stream: {next_batch}\n")
     data_stream.process_stream(next_batch)
     data_stream.print_processors_stats()
-    # TODO Linting
+
     print("\nSend 5 processed data from each processor to a CSV plugin")
     data_stream.output_pipeline(5, JsonPlugin())
     print()

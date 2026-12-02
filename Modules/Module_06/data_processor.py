@@ -93,8 +93,8 @@ class LogProcessor(DataProcessor):
                     for key, val in record.items():
                         if type(key) is not str or type(val) is not str:
                             return False
-                    self.processed.append(record)
-                    self.validated.append(data)
+                self.processed.append(record)
+            self.validated.append(data)
         elif isinstance(data, dict):
             for key, val in data.items():
                 if type(key) is not str or type(val) is not str:
