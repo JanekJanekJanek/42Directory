@@ -5,6 +5,7 @@ env/
 
 # Python-generated files
 __pycache__/
+.mypy_cache/
 *.py[cod]
 
 # Local editor and OS files
@@ -12,3 +13,4 @@ __pycache__/
 .idea/
 .DS_Store
 Thumbs.db
+Modules/Module_04/Data_Vault_7++

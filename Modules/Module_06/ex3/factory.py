@@ -1,28 +1,28 @@
-from . import _creatures  # noqa: I001 (ruff ignore line)
+from ._creatures import Creature, Flameling, Pyrodon, Shiftling, Morphagon
 from abc import ABC, abstractmethod
 
 
 class CreatureFactory(ABC):
     @abstractmethod
-    def create_base(self) -> None:
+    def create_base(self) -> Creature:
         ...
 
     @abstractmethod
-    def create_evolved(self) -> None:
+    def create_evolved(self) -> Creature:
         ...
 
 
 class FlameFactory(CreatureFactory):
-    def create_base(self) -> _creatures.Creature:
-        return _creatures.Flameling()
+    def create_base(self) -> Creature:
+        return Flameling()
 
-    def create_evolved(self) -> _creatures.Creature:
-        return _creatures.Pyrodon()
+    def create_evolved(self) -> Creature:
+        return Pyrodon()
 
 
 class TransformCreatureFactory(CreatureFactory):
-    def create_base(self) -> _creatures.Creature:
-        return _creatures.Shiftling()
+    def create_base(self) -> Creature:
+        return Shiftling()
 
-    def create_evolved(self) -> _creatures.Creature:
-        return _creatures.Morphagon()
+    def create_evolved(self) -> Creature:
+        return Morphagon()
