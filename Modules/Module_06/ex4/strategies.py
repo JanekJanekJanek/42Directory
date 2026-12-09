@@ -9,18 +9,19 @@ class BattleError(Exception):
         super().__init__(self._message)
 
     def __str__(self) -> str:
-        return f"{self.__class__.__name__}: aborting torunament: " +\
+        return f"⚠️  {self.__class__.__name__}: aborting torunament: " +\
                f"Invalid entity '{self._message}' for this aggresive strategy"
 
 
 class BattleStrategy(ABC):
     @abstractmethod
-    def act() -> None:
+    def act(self, entrant: Creature) -> None:
         ...
 
     @abstractmethod
-    def is_valid() -> bool:
+    def is_valid(self, entrant: Creature) -> bool:
         ...
+
 
 class NormalStrategy(BattleStrategy):
     def act(self, entrant: Creature) -> None:
@@ -35,12 +36,13 @@ class NormalStrategy(BattleStrategy):
 
 class AggressiveStrategy(BattleStrategy):
     def act(self, entrant: Creature) -> None:
-        if self.is_valid(entrant):
-            entrant.transform()
-            entrant.attack()
-            entrant.revert()
-        else:
+        if not self.is_valid(entrant):
             raise BattleError(entrant.name)
+        if not isinstance(entrant, TransformCapability):
+            raise BattleError(entrant.name)
+        entrant.transform()
+        entrant.attack()
+        entrant.revert()
 
     def is_valid(self, entrant: Creature) -> bool:
         return isinstance(entrant, TransformCapability)
