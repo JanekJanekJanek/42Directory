@@ -1,3 +1,5 @@
-from .strategies import AggressiveStrategy, BattleStrategy, NormalStrategy
+from .strategies import AggressiveStrategy, BattleStrategy, NormalStrategy,\
+                        BattleError
 
-__all__ = ["AggressiveStrategy", "BattleStrategy", "NormalStrategy"]
+__all__ = ["AggressiveStrategy", "BattleStrategy",
+           "NormalStrategy", "BattleError"]
