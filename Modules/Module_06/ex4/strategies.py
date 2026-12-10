@@ -26,7 +26,7 @@ class BattleStrategy(ABC):
 class NormalStrategy(BattleStrategy):
     def act(self, entrant: Creature) -> None:
         if self.is_valid(entrant):
-            entrant.attack()
+            print(entrant.attack())
         else:
             raise BattleError(entrant.name)
 
@@ -41,7 +41,7 @@ class AggressiveStrategy(BattleStrategy):
         if not isinstance(entrant, TransformCapability):
             raise BattleError(entrant.name)
         entrant.transform()
-        entrant.attack()
+        print(entrant.attack())
         entrant.revert()
 
     def is_valid(self, entrant: Creature) -> bool:

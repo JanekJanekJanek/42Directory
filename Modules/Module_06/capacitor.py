@@ -13,12 +13,12 @@ def main() -> None:
                 print("Base:")
             else:
                 print("Evolved:")
-            creature.describe()
-            creature.attack()
+            print(creature.describe())
+            print(creature.attack())
             if not isinstance(creature, TransformCapability):
                 raise TypeError("Non-transforming creature")
             creature.transform()
-            creature.attack()
+            print(creature.attack())
             creature.revert()
     except TypeError as e:
         print(f"{e}")

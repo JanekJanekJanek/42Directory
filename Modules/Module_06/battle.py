@@ -6,10 +6,10 @@ def flame_factory() -> None:
     flames = FlameFactory()
     flameling = flames.create_base()
     pyrodon = flames.create_evolved()
-    flameling.describe()
-    flameling.attack()
-    pyrodon.describe()
-    pyrodon.attack()
+    print(flameling.describe())
+    print(flameling.attack())
+    print(pyrodon.describe())
+    print(pyrodon.attack())
 
 
 def transform_factory() -> None:
@@ -17,22 +17,22 @@ def transform_factory() -> None:
     shapeshifters = TransformCreatureFactory()
     shiftling = shapeshifters.create_base()
     morphagon = shapeshifters.create_evolved()
-    shiftling.describe()
-    shiftling.attack()
-    morphagon.describe()
-    morphagon.attack()
+    print(shiftling.describe())
+    print(shiftling.attack())
+    print(morphagon.describe())
+    print(morphagon.attack())
 
 
 def in_factory_battle(factory: CreatureFactory) -> None:
     print("\nTesting battle:")
     base = factory.create_base()
     evolved = factory.create_evolved()
-    base.describe()
+    print(base.describe())
     print("vs.")
-    evolved.describe()
+    print(evolved.describe())
     print("\nFight!")
-    base.attack()
-    evolved.attack()
+    print(base.attack())
+    print(evolved.attack())
 
 
 def between_factories_battle(first: CreatureFactory,
@@ -40,12 +40,12 @@ def between_factories_battle(first: CreatureFactory,
     print("\nTesting battle:")
     base_one = first.create_base()
     base_two = second.create_base()
-    base_one.describe()
+    print(base_one.describe())
     print("vs.")
-    base_two.describe()
+    print(base_two.describe())
     print("\nFight!")
-    base_one.attack()
-    base_two.attack()
+    print(base_one.attack())
+    print(base_two.attack())
 
 
 def main() -> None:

@@ -7,11 +7,11 @@ class Creature(ABC):
         self.type = ""
 
     @abstractmethod
-    def attack(self) -> None:
+    def attack(self) -> str:
         ...
 
-    def describe(self) -> None:
-        print(f"{self.name} is a {self.type} type creature.")
+    def describe(self) -> str:
+        return f"{self.name} is a {self.type} type creature."
 
 
 class Flameling(Creature):
@@ -19,8 +19,8 @@ class Flameling(Creature):
         self.name = "🔥 Flameling"
         self.type = "Fire"
 
-    def attack(self) -> None:
-        print(f"{self.name} uses Ember!")
+    def attack(self) -> str:
+        return f"{self.name} uses Ember!"
 
 
 class Pyrodon(Creature):
@@ -28,8 +28,8 @@ class Pyrodon(Creature):
         self.name = "🌋 Pyrodon"
         self.type = "Fire/Flying"
 
-    def attack(self) -> None:
-        print(f"{self.name} uses Flamethrower!")
+    def attack(self) -> str:
+        return f"{self.name} uses Flamethrower!"
 
 
 class TransformCapability(ABC):
@@ -48,8 +48,8 @@ class Shiftling(Creature, TransformCapability):
         self.type = "Normal"
         self.attack_message = f"{self.name} attacks normally."
 
-    def attack(self) -> None:
-        print(self.attack_message)
+    def attack(self) -> str:
+        return self.attack_message
 
     def transform(self) -> None:
         print(f"{self.name} shifts into a sharper form")
@@ -66,12 +66,12 @@ class Morphagon(Creature, TransformCapability):
         self.type = "Normal/Dragon"
         self.attack_message = f"{self.name} attacks normally."
 
-    def attack(self) -> None:
-        print(self.attack_message)
+    def attack(self) -> str:
+        return self.attack_message
 
     def transform(self) -> None:
         print(f"{self.name} morphs into a dragonic battle form!")
-        self.attack_message = f"{self.name} unleashes" +\
+        self.attack_message = f"{self.name} unleashes " +\
                               "a devastating morph strike!"
 
     def revert(self) -> None:

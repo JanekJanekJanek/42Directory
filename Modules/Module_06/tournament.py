@@ -21,9 +21,9 @@ def battle(entrants: list[tuple[CreatureFactory, BattleStrategy]]) -> None:
                     factory_two, strategy_two = second
                     creature_one = factory_one.create_base()
                     creature_two = factory_two.create_base()
-                    creature_one.describe()
+                    print(creature_one.describe())
                     print("vs.")
-                    creature_two.describe()
+                    print(creature_two.describe())
                     print("    (ง •̀_•́)ง Fight!")
                     strategy_one.act(creature_one)
                     strategy_two.act(creature_two)
