@@ -2,7 +2,6 @@ from ex3 import CreatureFactory, FlameFactory, TransformCreatureFactory
 from ex4 import BattleStrategy, NormalStrategy, AggressiveStrategy, BattleError
 
 
-# TODO finish battle:
 def battle(entrants: list[tuple[CreatureFactory, BattleStrategy]]) -> None:
     entrants_num = len(entrants)
     print(f"⚔️ Torunament ⚔️\n{entrants_num} opponents involved\n")

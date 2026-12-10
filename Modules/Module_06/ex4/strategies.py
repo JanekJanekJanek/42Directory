@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 
-from ex3 import Creature, TransformCapability
+from ex3._creatures import Creature, TransformCapability
 
 
 class BattleError(Exception):
