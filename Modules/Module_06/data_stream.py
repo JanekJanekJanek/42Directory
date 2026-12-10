@@ -6,20 +6,16 @@ import typing
 class DataStream:
     def __init__(self) -> None:
         self.processors: list[DataProcessor] = []
-        self.valid_processors = (TextProcessor, NumericProcessor, LogProcessor)
         self.processed = 0
         self.remaining = 0
 
     def register_processor(self, proc: DataProcessor) -> None:
-        if not isinstance(proc, self.valid_processors):
+        if not isinstance(proc, DataProcessor):
             return
         if self.processors.count(proc) == 0:
             self.processors.append(proc)
 
     def process_stream(self, stream: list[typing.Any]) -> None:
-        if not len(self.processors) or not len(stream):
-            print("No processor found or no data")
-            return
         for data in stream:
             correct_proc_found = False
             for processor in self.processors:

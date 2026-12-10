@@ -16,45 +16,47 @@ class ExportPlugin(Protocol):
 
 class CsvPlugin:
     def process_output(self, data: list[tuple[int, str]]) -> None:
-        csv = ""
-        last_idx = len(data) - 1
-        for i, item in enumerate(data):
-            if i != last_idx:
-                csv += f"{item[1]},"
-            else:
-                csv += f"{item[1]}"
+        fields = []
+        for _, value in data:
+            if not value or any(char in value for char in ',"\r\n'):
+                value = '"' + value.replace('"', '""') + '"'
+            fields.append(value)
+        csv = ",".join(fields)
         print(f"CSV Output:\n{csv}")
 
 
 class JsonPlugin:
     def process_output(self, data: list[tuple[int, str]]) -> None:
-        json = "{"
-        last_idx = len(data) - 1
-        for i, item in enumerate(data):
-            if i != last_idx:
-                json += f"item_{item[0]}: {item[1]}, "
-            else:
-                json += f"item_{item[0]}: {item[1]}" + "}"
+        def quote(value: str) -> str:
+            escaped = ""
+            for char in value:
+                if char in ('"', "\\"):
+                    escaped += "\\" + char
+                elif ord(char) < 32 or 0xD800 <= ord(char) <= 0xDFFF:
+                    escaped += f"\\u{ord(char):04x}"
+                else:
+                    escaped += char
+            return '"' + escaped + '"'
+
+        entries = [f'{quote(f"item_{rank}")}: {quote(value)}'
+                   for rank, value in data]
+        json = "{" + ", ".join(entries) + "}"
         print(f"JSON Output:\n{json}")
 
 
 class DataStream:
     def __init__(self) -> None:
         self.processors: list[DataProcessor] = []
-        self.valid_processors = (TextProcessor, NumericProcessor, LogProcessor)
         self.processed = 0
         self.remaining = 0
 
     def register_processor(self, proc: DataProcessor) -> None:
-        if not isinstance(proc, self.valid_processors):
+        if not isinstance(proc, DataProcessor):
             return
         if self.processors.count(proc) == 0:
             self.processors.append(proc)
 
     def process_stream(self, stream: list[Any]) -> None:
-        if not len(self.processors) or not len(stream):
-            print("No processor found or no data")
-            return
         for data in stream:
             correct_proc_found = False
             for processor in self.processors:
