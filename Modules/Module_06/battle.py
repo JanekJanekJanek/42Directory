@@ -1,26 +1,14 @@
 from ex3 import CreatureFactory, FlameFactory, TransformCreatureFactory
 
 
-def flame_factory() -> None:
+def any_factory(factory: CreatureFactory) -> None:
     print("Testing factory:")
-    flames = FlameFactory()
-    flameling = flames.create_base()
-    pyrodon = flames.create_evolved()
-    print(flameling.describe())
-    print(flameling.attack())
-    print(pyrodon.describe())
-    print(pyrodon.attack())
-
-
-def transform_factory() -> None:
-    print("\nTesting factory:")
-    shapeshifters = TransformCreatureFactory()
-    shiftling = shapeshifters.create_base()
-    morphagon = shapeshifters.create_evolved()
-    print(shiftling.describe())
-    print(shiftling.attack())
-    print(morphagon.describe())
-    print(morphagon.attack())
+    base = factory.create_base()
+    evolved = factory.create_evolved()
+    print(base.describe())
+    print(base.attack())
+    print(evolved.describe())
+    print(evolved.attack())
 
 
 def in_factory_battle(factory: CreatureFactory) -> None:
@@ -51,8 +39,8 @@ def between_factories_battle(first: CreatureFactory,
 def main() -> None:
     shapeshifters = TransformCreatureFactory()
     flames = FlameFactory()
-    flame_factory()
-    transform_factory()
+    any_factory(flames)
+    any_factory(shapeshifters)
     in_factory_battle(flames)
     between_factories_battle(flames, shapeshifters)
 

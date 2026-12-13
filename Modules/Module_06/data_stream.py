@@ -21,11 +21,12 @@ class DataStream:
             for processor in self.processors:
                 try:
                     if processor.validate(data):
-                        correct_proc_found = True
                         processor.ingest(data)
+                        correct_proc_found = True
                         break
-                except (AttributeError, TypeError):
-                    pass
+                except (AttributeError, TypeError) as error:
+                    print(f"Processor error for {data}: {error}")
+                    break
             if not correct_proc_found:
                 print("DataStream error - Can't process"
                       f" element in stream: {data}")

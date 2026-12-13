@@ -135,7 +135,6 @@ def test_text_processor() -> None:
           f"{txt_proc.validate(data)}")
     txt_list = ["42", "War", "Saw"]
     print(f"Processing data: {txt_list}\nExtracting 3 values")
-    txt_proc.validate(txt_list)
     try:
         txt_proc.ingest(txt_list)
         print("initial data storage: ", txt_proc.ingested)
@@ -156,8 +155,6 @@ def test_log_processor() -> None:
                 {"log_level": "ERROR", "log_message": "Unauthorized access!!"}]
     log = {"log_level": "WARNING", "log_message": "He adds salt to ice cream"}
     print(f"Processing data: {log_list}\nExtracting 3 values")
-    log_proc.validate(log_list)
-    log_proc.validate(log)
     try:
         log_proc.ingest(log_list)
         log_proc.ingest(log)
