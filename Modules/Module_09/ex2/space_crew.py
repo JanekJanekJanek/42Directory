@@ -32,7 +32,7 @@ class SpaceMission(BaseModel):
     mission_name: str = Field(min_length=3, max_length=100,
                             serialization_alias="Mission")
     mission_id: str = Field(min_length=5, max_length=15,
-                            serialization_alias="Mission")
+                            serialization_alias="Mission ID")
     destination: str = Field(min_length=3, max_length=50,
                             serialization_alias="Destination")
     launch_date: datetime
@@ -40,7 +40,7 @@ class SpaceMission(BaseModel):
                                serialization_alias="Duration")
     crew: Annotated[list[CrewMember], Field(min_length=3, max_length=12)]
     mission_status: str = Field(default="planned",
-                                serialization_alias="plenned")
+                                serialization_alias="planned")
     budget_millions: float = Field(ge=1, le=10**4,
                                serialization_alias="Budget")
 
@@ -50,21 +50,21 @@ class SpaceMission(BaseModel):
         for member in self.crew:
             if member.years_experience >= 5:
                 expierienced_crew += 1
-        return round(expierienced_crew / crew_size, 0)
+        return expierienced_crew / len(self.crew) >= 0.5
 
     @model_validator(mode="after")
     def check_contact_rules(self) -> "SpaceMission":
-        if not self.contact_id.startswith("M"):
+        if not self.mission_id.startswith("M"):
             raise ValueError('Mission ID must start with "M"')
-        if ("Captain" not in self.crew and
-            "Commander" not in self.is_verified):
+        if ("Captain" not in self.crew and not
+            any("Commander" in member.rank for member in self.crew)):
             raise ValueError("Physical contact reports must be verified")
         if (self.duration_days > 365 and not self.is_crew_experienced()):
             raise ValueError(
                 "For missions longer than 365 days theres is needed" \
                 " at least 5%% experienced crew members (5+ years)")
-        for memeber in self.crew:
-            if not memeber.is_active:
+        for member in self.crew:
+            if not member.is_active:
                 raise ValueError("All crew members must be active")
         return self
 
@@ -73,8 +73,7 @@ def main() -> None:
     print("Space Mission Crew Validation"
           "\n======================================")
 
-    members: list[CrewMember] = []
-    members.append((
+    members: list[CrewMember] = [
         CrewMember.model_validate(
         {
             "member_id" : "001",
@@ -105,14 +104,14 @@ def main() -> None:
             "years_experience" : "5",
             "is_active" : "True",
         }
-    ))
     )
+    ]
     mission_details = SpaceMission.model_validate(
         {
             "mission_id": "M2024_MARS",
             "mission_name": "Mars Colony Establishmen",
             "destination": "Mars",
-            "launch_date": "900",
+            "launch_date": "2020-01-01",
             "duration_days": "2500.0",
             "crew": members,
             "mission_status": "initialized",
@@ -132,8 +131,8 @@ def main() -> None:
         only_member = list(CrewMember.model_validate(
                 {
                     "member_id" : "000",
-                    "name" : "Pani Basia",
-                    "rank" : "janitor",
+                    "name" : "Grazyna Kowalska",
+                    "rank" : "cadet",
                     "age" : "57",
                     "specialization" : "Mission Command",
                     "years_experience" : "29",
@@ -145,7 +144,7 @@ def main() -> None:
             "mission_id": "M2024_MARS",
             "mission_name": "Mars Colony Establishmen",
             "destination": "Mars",
-            "launch_date": "900",
+            "launch_date": "2020-01-01",
             "duration_days": "2500.0",
             "crew": only_member,
             "mission_status": "initialized",
