@@ -2,7 +2,8 @@ from datetime import datetime
 from enum import Enum
 from typing import Annotated
 
-from pydantic import BaseModel, Field, ValidationError, model_validator
+from pydantic import BaseModel, Field, ValidationError, \
+    model_validator, field_serializer
 
 
 class Rank(str, Enum):
@@ -71,13 +72,17 @@ class SpaceMission(BaseModel):
     crew: Annotated[list[CrewMember], Field(min_length=1, max_length=12)]
     mission_status: str = Field(
         default="planned",
-        serialization_alias="planned",
+        serialization_alias="mission_status",
     )
     budget_millions: float = Field(
         ge=1,
         le=10**4,
-        serialization_alias="Budget $",
+        serialization_alias="Budget",
     )
+
+    @field_serializer("budget_millions", when_used="json")
+    def format_budget(self, value: float) -> str:
+        return f"${value:,.1f}"
 
     def is_crew_experienced(self) -> bool:
         crew_size = len(self.crew)
@@ -161,7 +166,7 @@ def main() -> None:
             "mission_name": "Mars Colony Establishment",
             "destination": "Mars",
             "launch_date": "2020-01-01",
-            "duration_days": "2500.0",
+            "duration_days": "900.0",
             "crew": members,
             "mission_status": "initialized",
             "budget_millions": "2500",
