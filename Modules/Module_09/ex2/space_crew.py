@@ -42,7 +42,7 @@ class SpaceMission(BaseModel):
     mission_status: str = Field(default="planned",
                                 serialization_alias="planned")
     budget_millions: float = Field(ge=1, le=10**4,
-                               serialization_alias="Budget")
+                                    serialization_alias="Budget")
 
     def is_crew_experienced(self) -> bool:
         crew_size = len(self.crew)
@@ -57,12 +57,14 @@ class SpaceMission(BaseModel):
         if not self.mission_id.startswith("M"):
             raise ValueError('Mission ID must start with "M"')
         if ("Captain" not in self.crew and not
-            any("Commander" in member.rank for member in self.crew)):
-            raise ValueError("Physical contact reports must be verified")
+            any("commander" or "captain" in\
+                member.rank for member in self.crew)):
+            raise ValueError("Mission must have at least one",
+                             "Commander or Captain")
         if (self.duration_days > 365 and not self.is_crew_experienced()):
             raise ValueError(
-                "For missions longer than 365 days theres is needed" \
-                " at least 5%% experienced crew members (5+ years)")
+                "For missions longer than 365 days theres is needed",
+                "at least 5%% experienced crew members (5+ years)")
         for member in self.crew:
             if not member.is_active:
                 raise ValueError("All crew members must be active")
@@ -121,14 +123,16 @@ def main() -> None:
     data = mission_details.model_dump(by_alias=True, mode="json")
 
     print("Valid mission created:")
-    units = {"Duration": "days", "Budget": "M $"}
+    units = {"Duration": " days", "Budget": " M$"}
     for key, value in data.items():
+        if key == "mission_status":
+            continue
         print(f"{key}: {value}{units.get(key, '')}")
-
+    print(f"Crew size: {len(mission_details.crew)}")
     print("\n======================================"
           "\nExpected validation error:")
     try:
-        only_member = list(CrewMember.model_validate(
+        only_member = [CrewMember.model_validate(
                 {
                     "member_id" : "000",
                     "name" : "Grazyna Kowalska",
@@ -138,7 +142,7 @@ def main() -> None:
                     "years_experience" : "29",
                     "is_active" : "True",
                 }
-                ))
+                )]
         SpaceMission.model_validate(
             {
             "mission_id": "M2024_MARS",
