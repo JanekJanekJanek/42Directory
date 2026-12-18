@@ -1,6 +1,7 @@
 from datetime import datetime
 from pydantic import BaseModel, Field, ValidationError
 
+
 class SpaceStation(BaseModel):
     station_id: str = Field(min_length=3, max_length=10,
                             serialization_alias="ID")
@@ -15,7 +16,7 @@ class SpaceStation(BaseModel):
         serialization_alias="Last maintenance")
     is_operational: bool = Field(default=True,
                                  serialization_alias="Status")
-    notes: str | None = Field(None, max_length=200,
+    notes: str | None = Field(default=None, max_length=200,
                               serialization_alias="Notes")
 
 
@@ -24,10 +25,10 @@ def main() -> None:
           "\n========================================")
     space = SpaceStation(station_id="SS001",
                          name="International Space Station",
-                         crew_size="2",
-                         power_level="85.72",
-                         oxygen_level="99.01",
-                         last_maintenance="2016-02-13")
+                         crew_size=2,
+                         power_level=85.72,
+                         oxygen_level=99.01,
+                         last_maintenance=datetime(2016, 2, 13))
     data = space.model_dump(by_alias=True)
 
     print("Valid station created:")
@@ -42,10 +43,10 @@ def main() -> None:
     try:
         SpaceStation(station_id="SS001",
                      name="International Space Station",
-                     crew_size="21",
-                     power_level="85.72",
-                     oxygen_level="99.01",
-                     last_maintenance="2016-02-13",
+                     crew_size=21,
+                     power_level=85.72,
+                     oxygen_level=99.01,
+                     last_maintenance=datetime(2016, 2, 13),
                      is_operational=False,
                      notes="orks attack")
     except ValidationError as e:
